@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wurm Unlimited Combat Calculator</title>
+    <style>
+        :root {
+            --primary: #3a5e48;
+            --secondary: #6b4226;
+            --accent: #9c7c5c;
+            --background: #f5f1e6;
+            --text: #333;
+            --border: #ccc;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1, h2, h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        
+        button:hover {
+            background-color: var(--secondary);
+        }
+        
+        .result-box {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid var(--primary);
+            margin-top: 15px;
+        }
+        
+        .skill-meter {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .skill-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .body-diagram {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .body-part {
+            padding: 15px;
+            text-align: center;
+            background-color: #f0f0f0;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+        
+        .head {
+            grid-column: 2;
+            grid-row: 1;
+        }
+        
+        .torso {
+            grid-column: 2;
+            grid-row: 2;
+        }
+        
+        .left-arm {
+            grid-column: 1;
+            grid-row: 2;
+        }
+        
+        .right-arm {
+            grid-column: 3;
+            grid-row: 2;
+        }
+        
+        .left-leg {
+            grid-column: 1;
+            grid-row: 3;
+        }
+        
+        .right-leg {
+            grid-column: 3;
+            grid-row: 3;
+        }
+        
+        .wound {
+            background-color: #ffcccc;
+        }
+        
+        .explanation {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Wurm Unlimited Combat Calculator</h1>
+        <p>Plan your battles and understand the complex combat mechanics of Wurm Unlimited</p>
+    </header>
+    
+    <div class="container">
+        <div class="left-column">
+            <div class="panel">
+                <h2>Character Stats</h2>
+                
+                <div class="input-group">
+                    <label for="fighting-skill">Fighting Skill (0-100)</label>
+                    <input type="number" id="fighting-skill" min="0" max="100" value="50">
+                    <div class="skill-meter">
+                        <div class="skill-fill" id="fighting-meter" style="width: 50%;"></div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="weapon-skill">Weapon Skill (0-100)</label>
+                    <input type="number" id="weapon-skill" min="0" max="100" value="50">
+                    <div class="skill-meter">
+                        <div class="skill-fill" id="weapon-meter" style="width: 50%;"></div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="strength">Strength (1-99)</label>
+                    <input type="number" id="strength" min="1" max="99" value="50">
+                </div>
+                
+                <div class="input-group">
+                    <label for="body-control">Body Control (1-99)</label>
+                    <input type="number" id="body-control" min="1" max="99" value="50">
+                </div>
+                
+                <div class="input-group">
+                    <label for="body-stamina">Body Stamina (1-99)</label>
+                    <input type="number" id="body-stamina" min="1" max="99" value="50">
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2>Equipment</h2>
+                
+                <div class="input-group">
+                    <label for="weapon-type">Weapon Type</label>
+                    <select id="weapon-type">
+                        <option value="sword">Sword</option>
+                        <option value="axe">Axe</option>
+                        <option value="hammer">Hammer</option>
+                        <option value="maul">Maul</option>
+                        <option value="knife">Knife</option>
+                        <option value="polearm">Polearm</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="weapon-ql">Weapon Quality Level (1-100)</label>
+                    <input type="number" id="weapon-ql" min="1" max="100" value="70">
+                </div>
+                
+                <div class="input-group">
+                    <label for="armor-type">Armor Type</label>
+                    <select id="armor-type">
+                        <option value="none">None</option>
+                        <option value="cloth">Cloth</option>
+                        <option value="leather">Leather</option>
+                        <option value="chain">Chain</option>
+                        <option value="plate">Plate</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="armor-ql">Armor Quality Level (1-100)</label>
+                    <input type="number" id="armor-ql" min="1" max="100" value="50">
+                </div>
+            </div>
+        </div>
+        
+        <div class="right-column">
+            <div class="panel">
+                <h2>Combat Parameters</h2>
+                
+                <div class="input-group">
+                    <label for="opponent-difficulty">Opponent Difficulty</label>
+                    <select id="opponent-difficulty">
+                        <option value="10">Very Easy (Rabbit)</option>
+                        <option value="30">Easy (Deer)</option>
+                        <option value="50" selected>Medium (Wolf)</option>
+                        <option value="70">Hard (Troll)</option>
+                        <option value="90">Very Hard (Dragon)</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="combat-stance">Combat Stance</label>
+                    <select id="combat-stance">
+                        <option value="offensive">Offensive</option>
+                        <option value="balanced" selected>Balanced</option>
+                        <option value="defensive">Defensive</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="fatigue">Current Fatigue (%)</label>
+                    <input type="number" id="fatigue" min="0" max="100" value="80">
+                </div>
+                
+                <button id="calculate-btn">Calculate Combat Stats</button>
+                
+                <div class="result-box">
+                    <h3>Combat Results</h3>
+                    <div id="hit-chance">Hit Chance: --</div>
+                    <div id="damage-output">Damage Output: --</div>
+                    <div id="critical-chance">Critical Chance: --</div>
+                    <div id="fatigue-drain">Fatigue Drain: --</div>
+                    <div id="armor-protection">Armor Protection: --</div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2>Wound Simulation</h2>
+                <p>Based on your stats and equipment, potential wounds:</p>
+                
+                <div class="body-diagram">
+                    <div class="body-part head" id="head-part">Head</div>
+                    <div class="body-part torso" id="torso-part">Torso</div>
+                    <div class="body-part left-arm" id="left-arm-part">Left Arm</div>
+                    <div class="body-part right-arm" id="right-arm-part">Right Arm</div>
+                    <div class="body-part left-leg" id="left-leg-part">Left Leg</div>
+                    <div class="body-part right-leg" id="right-leg-part">Right Leg</div>
+                </div>
+                
+                <div id="wound-results">
+                    No wounds calculated yet. Click "Calculate Combat Stats" to simulate.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="explanation">
+        <h2>About Wurm Unlimited's Combat System</h2>
+        <p>Wurm Unlimited features a complex, skill-based combat system where success depends on:</p>
+        <ul>
+            <li><strong>Character Skills:</strong> Your Fighting, Weapon, and Defense skills directly impact combat effectiveness</li>
+            <li><strong>Stats:</strong> Strength affects damage, Body Control affects dodging, Body Stamina affects fatigue and wound resistance</li>
+            <li><strong>Equipment Quality:</strong> Higher quality weapons deal more damage, higher quality armor provides better protection</li>
+            <li><strong>Fatigue Management:</strong> Low fatigue drastically reduces combat effectiveness</li>
+            <li><strong>Wound System:</strong> Injuries to specific body parts can debilitate your character in different ways</li>
+            <li><strong>Combat Stance:</strong> Offensive, Balanced, and Defensive stances change the trade-off between attack and defense</li>
+        </ul>
+        <p>This calculator provides approximations based on known game mechanics. Actual in-game results may vary based on additional factors.</p>
+    </div>
+    
+    <footer>
+        <p>Wurm Unlimited Combat Calculator - Fan-made tool for educational purposes</p>
+        <p>Wurm Unlimited is a registered trademark of Code Club AB</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update skill meters when values change
+            const fightingSkill = document.getElementById('fighting-skill');
+            const weaponSkill = document.getElementById('weapon-skill');
+            const fightingMeter = document.getElementById('fighting-meter');
+            const weaponMeter = document.getElementById('weapon-meter');
+            
+            fightingSkill.addEventListener('input', function() {
+                fightingMeter.style.width = this.value + '%';
+            });
+            
+            weaponSkill.addEventListener('input', function() {
+                weaponMeter.style.width = this.value + '%';
+            });
+            
+            // Calculate button functionality
+            document.getElementById('calculate-btn').addEventListener('click', function() {
+                calculateCombat();
+            });
+            
+            function calculateCombat() {
+                // Get all input values
+                const fightSkill = parseInt(document.getElementById('fighting-skill').value);
+                const wpnSkill = parseInt(document.getElementById('weapon-skill').value);
+                const strength = parseInt(document.getElementById('strength').value);
+                const bodyControl = parseInt(document.getElementById('body-control').value);
+                const bodyStamina = parseInt(document.getElementById('body-stamina').value);
+                const weaponType = document.getElementById('weapon-type').value;
+                const weaponQL = parseInt(document.getElementById('weapon-ql').value);
+                const armorType = document.getElementById('armor-type').value;
+                const armorQL = parseInt(document.getElementById('armor-ql').value);
+                const opponentDiff = parseInt(document.getElementById('opponent-difficulty').value);
+                const stance = document.getElementById('combat-stance').value;
+                const fatigue = parseInt(document.getElementById('fatigue').value);
+                
+                // Calculate combat metrics (simplified approximations)
+                const baseHitChance = Math.min(90, Math.max(10, fightSkill + wpnSkill/2 - opponentDiff));
+                const stanceModifier = stance === 'offensive' ? 15 : (stance === 'defensive' ? -15 : 0);
+                const fatigueModifier = fatigue / 100;
+                
+                const hitChance = Math.min(95, Math.max(5, baseHitChance + stanceModifier)) * fatigueModifier;
+                const damage = Math.round((strength * 0.5 + wpnSkill * 0.3 + weaponQL * 0.2) * fatigueModifier);
+                const critChance = Math.min(25, Math.max(1, wpnSkill * 0.2 + fightSkill * 0.1));
+                const fatigueDrain = Math.round((100 - bodyStamina) / 10 + (armorType === 'plate' ? 20 : (armorType === 'chain' ? 10 : 0)));
+                
+                let armorProtection = 0;
+                if (armorType === 'cloth') armorProtection = armorQL * 0.3;
+                else if (armorType === 'leather') armorProtection = armorQL * 0.5;
+                else if (armorType === 'chain') armorProtection = armorQL * 0.7;
+                else if (armorType === 'plate') armorProtection = armorQL * 0.9;
+                
+                // Display results
+                document.getElementById('hit-chance').textContent = `Hit Chance: ${hitChance.toFixed(1)}%`;
+                document.getElementById('damage-output').textContent = `Damage Output: ${damage}`;
+                document.getElementById('critical-chance').textContent = `Critical Chance: ${critChance.toFixed(1)}%`;
+                document.getElementById('fatigue-drain').textContent = `Fatigue Drain: ${fatigueDrain}% per minute`;
+                document.getElementById('armor-protection').textContent = `Armor Protection: ${armorProtection.toFixed(1)}% damage reduction`;
+                
+                // Simulate potential wounds
+                simulateWounds(armorProtection, bodyStamina, opponentDiff);
+            }
+            
+            function simulateWounds(armorProtection, bodyStamina, opponentDiff) {
+                // Reset all body parts
+                const bodyParts = ['head', 'torso', 'left-arm', 'right-arm', 'left-leg', 'right-leg'];
+                bodyParts.forEach(part => {
+                    document.getElementById(`${part}-part`).classList.remove('wound');
+                });
+                
+                // Determine wound likelihood based on opponent difficulty and protection
+                const woundChance = Math.max(5, opponentDiff - armorProtection - bodyStamina/2);
+                const woundCount = Math.min(3, Math.floor(woundChance / 30));
+                
+                // Select random body parts to be wounded
+                const woundedParts = [];
+                for (let i = 0; i < woundCount; i++) {
+                    const randomPart = bodyParts[Math.floor(Math.random() * bodyParts.length)];
+                    if (!woundedParts.includes(randomPart)) {
+                        woundedParts.push(randomPart);
+                        document.getElementById(`${randomPart}-part`).classList.add('wound');
+                    }
+                }
+                
+                // Display wound description
+                const woundResults = document.getElementById('wound-results');
+                if (woundedParts.length === 0) {
+                    woundResults.textContent = "Based on your armor and stamina, you're likely to avoid serious wounds in this combat.";
+                } else {
+                    let woundText = "Potential wounds: ";
+                    woundedParts.forEach((part, index) => {
+                        const partName = part.replace('-', ' ');
+                        woundText += partName;
+                        if (index < woundedParts.length - 1) {
+                            woundText += ", ";
+                        }
+                    });
+                    
+                    if (woundedParts.includes('head')) woundText += ". Head wounds can cause stunning and vision impairment.";
+                    if (woundedParts.includes('torso')) woundText += ". Torso wounds reduce maximum fatigue.";
+                    if (woundedParts.includes('left-arm') || woundedParts.includes('right-arm')) {
+                        woundText += ". Arm wounds reduce combat effectiveness.";
+                    }
+                    if (woundedParts.includes('left-leg') || woundedParts.includes('right-leg')) {
+                        woundText += ". Leg wounds reduce movement speed.";
+                    }
+                    
+                    woundResults.textContent = woundText;
+                }
+            }
+            
+            // Initial calculation on page load
+            calculateCombat();
+        });
+    </script>
+</body>
+</html>
